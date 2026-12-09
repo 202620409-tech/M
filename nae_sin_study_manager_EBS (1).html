@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내신 맞춤 학습관리</title>
+<style>
+:root{--cream:#fffdf5;--pale:#fff7d8;--yellow:#f2e6a4;--ink:#292824;--muted:#817d70;--line:#e7dfc7;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Noto Sans KR",Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#fffdf5,#fff7d8)}
+.auth-card{width:min(430px,100%);background:#fff;border:1px solid var(--line);padding:34px;border-radius:18px;box-shadow:0 12px 35px #4c432012}
+.logo{font-weight:900;font-size:26px;letter-spacing:-1px}.logo span{color:#b6a34d}.sub{color:var(--muted);font-size:13px;margin:8px 0 24px}
+.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fffdf9;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:#b6a34d}
+.primary{background:var(--ink);color:#fff;padding:12px 17px;border-radius:9px;font-weight:700}.secondary{background:var(--pale);color:var(--ink);padding:10px 14px;border-radius:9px;font-weight:700}.full{width:100%}.switch{text-align:center;color:var(--muted);font-size:13px;margin-top:17px}.switch a{color:#8c792d;font-weight:800;cursor:pointer}
+.app{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#fff;border-right:1px solid var(--line);padding:26px 17px;display:flex;flex-direction:column;z-index:5}.side-logo{padding:0 12px 28px}.side-logo small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.nav{display:grid;gap:6px}.nav button{background:transparent;text-align:left;padding:13px 14px;border-radius:10px;color:#666154;font-weight:700}.nav button.active,.nav button:hover{background:var(--pale);color:var(--ink)}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 10px 0;font-size:12px;color:var(--muted)}
+.main{margin-left:245px;padding:28px 34px 50px;max-width:1500px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:15px}.topbar h1{font-size:25px;margin:0}.topbar p{color:var(--muted);font-size:13px;margin:6px 0 0}.user-pill{background:#fff;border:1px solid var(--line);border-radius:30px;padding:9px 14px;font-size:13px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}.span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+.card h3{font-size:15px;margin:0 0 15px}.muted{color:var(--muted)}.metric{font-size:30px;font-weight:900;margin:5px 0}.metric-note{font-size:12px;color:var(--muted)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 17px}.section-head h2{font-size:19px;margin:0}.section-head p{font-size:12px;color:var(--muted);margin:5px 0 0}
+form.inline{display:flex;flex-wrap:wrap;gap:9px;align-items:end;margin-bottom:15px}.inline .field{margin:0;min-width:130px;flex:1}.inline .field input,.inline .field select{padding:10px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:12px 9px;text-align:left;border-bottom:1px solid #f0ecdf;white-space:nowrap}th{color:var(--muted);font-weight:700;background:#fffdf8}.empty{text-align:center;padding:26px;color:#aaa;font-size:13px}
+.progress{height:9px;background:#f1eedf;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:#d8c66e;border-radius:20px}
+.bar-list{display:grid;gap:13px}.bar-row{display:grid;grid-template-columns:65px 1fr 40px;gap:10px;align-items:center;font-size:13px}.bar-track{height:10px;background:#f1eedf;border-radius:20px;overflow:hidden}.bar-track i{display:block;height:100%;background:#c8b45d;border-radius:20px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal-head,.cal-day{text-align:center;padding:9px 2px;font-size:12px}.cal-head{color:var(--muted);font-weight:800}.cal-day{min-height:58px;background:#fffdf8;border:1px solid #f0ecdf;border-radius:8px;position:relative}.cal-day.today{border:2px solid #c6b35d}.cal-day .num{font-weight:700}.cal-day small{display:block;color:#8b762d;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px}
+.badge{display:inline-block;background:var(--pale);padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}.actions{display:flex;gap:7px;flex-wrap:wrap}.tiny{padding:6px 9px;border-radius:7px;background:#f5f1e4;font-size:11px}.danger{color:#a34b3d}.checkline{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #f0ecdf;font-size:13px}.checkline input{accent-color:#b7a24c}
+.notice{padding:14px;background:#fff9e5;border-radius:10px;color:#655a32;font-size:13px;line-height:1.6}
+
+.lecture-hero{background:linear-gradient(120deg,#fff8df,#fffdf7);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px}
+.lecture-hero h2{margin:0 0 8px;font-size:22px}.lecture-hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.lecture-tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.lecture-tools input,.lecture-tools select{padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;min-width:150px;flex:1}
+.course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.course-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:10px;min-height:190px}
+.course-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.course-subject{font-size:11px;font-weight:800;color:#8b762d;background:var(--pale);padding:5px 8px;border-radius:20px}
+.course-card h3{font-size:15px;margin:0}.course-card p{font-size:12px;line-height:1.55;color:var(--muted);margin:0;flex:1}
+.course-actions{display:flex;gap:7px;flex-wrap:wrap}.lecture-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:16px;margin-top:16px}
+.player-shell{background:#25241f;border-radius:13px;min-height:280px;color:white;display:grid;place-items:center;text-align:center;padding:25px}
+.player-shell .play-icon{width:58px;height:58px;border-radius:50%;background:#e7d58d;color:#292824;display:grid;place-items:center;font-size:24px;margin:0 auto 14px}
+.player-shell p{font-size:13px;color:#e7e2d2;line-height:1.7;max-width:420px}
+.lesson-list{display:grid;gap:8px}.lesson-row{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fffdf8;font-size:12px}
+.lesson-row input{accent-color:#b7a24c}.lesson-row span{flex:1}.lesson-row small{color:var(--muted)}
+.lecture-note{width:100%;min-height:105px;padding:12px;border:1px solid var(--line);border-radius:9px;resize:vertical}
+@media(max-width:900px){.course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lecture-layout{grid-template-columns:1fr}}
+@media(max-width:620px){.course-grid{grid-template-columns:1fr}.player-shell{min-height:230px}}
+
+@media(max-width:900px){.sidebar{width:190px}.main{margin-left:190px;padding:23px}.span-3,.span-4{grid-column:span 6}.span-5,.span-7,.span-8{grid-column:span 12}}
+@media(max-width:620px){.sidebar{position:static;width:auto;height:auto;padding:14px}.side-logo{padding:0 5px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px;font-size:12px}.side-bottom{display:none}.main{margin:0;padding:18px}.span-3,.span-4,.span-5,.span-6,.span-7,.span-8{grid-column:span 12}.topbar h1{font-size:20px}.cal-day{min-height:48px}.auth-card{padding:25px}}
+</style>
+</head>
+<body>
+<section class="auth" id="auth">
+ <div class="auth-card">
+  <div class="logo">내신 <span>맞춤</span> 학습관리</div>
+  <div class="sub">나에게 맞는 공부 방법을 찾고, 꾸준히 성장해요.</div>
+  <div id="loginBox">
+   <h2>로그인</h2>
+   <div class="field"><label>아이디</label><input id="loginId" autocomplete="username" placeholder="아이디를 입력하세요"></div>
+   <div class="field"><label>비밀번호</label><input id="loginPw" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요"></div>
+   <button class="primary full" onclick="login()">로그인</button>
+   <div class="switch">계정이 없나요? <a onclick="showSignup()">회원가입</a></div>
+  </div>
+  <div id="signupBox" style="display:none">
+   <h2>회원가입</h2>
+   <div class="field"><label>이름</label><input id="signName" placeholder="이름"></div>
+   <div class="field"><label>아이디</label><input id="signId" placeholder="사용할 아이디"></div>
+   <div class="field"><label>비밀번호</label><input id="signPw" type="password" placeholder="비밀번호 4자 이상"></div>
+   <button class="primary full" onclick="signup()">가입하고 시작하기</button>
+   <div class="switch">이미 계정이 있나요? <a onclick="showLogin()">로그인</a></div>
+  </div>
+  <p class="muted" style="font-size:11px;margin-top:22px">※ 데모 버전: 계정과 학습 데이터는 현재 사용 중인 브라우저에 저장됩니다.</p>
+ </div>
+</section>
+<div class="app" id="app">
+ <aside class="sidebar">
+  <div class="side-logo"><div class="logo">내신 <span>맞춤</span></div><small>PERSONAL STUDY MANAGER</small></div>
+  <nav class="nav">
+   <button class="active" data-page="home" onclick="go('home',this)">⌂　대시보드</button>
+   <button data-page="calendar" onclick="go('calendar',this)">▦　시험 일정</button>
+   <button data-page="grades" onclick="go('grades',this)">▤　성적 분석</button>
+   <button data-page="exam" onclick="go('exam',this)">✓　시험 대비 관리</button>
+   <button data-page="wrong" onclick="go('wrong',this)">▧　오답노트</button>
+   <button data-page="planner" onclick="go('planner',this)">☷　공부 계획표</button>
+   <button data-page="result" onclick="go('result',this)">↗　학습 성과 관리</button>
+   <button data-page="lectures" onclick="go('lectures',this)">▶　EBS 강의실</button>
+  </nav>
+  <div class="side-bottom">학생 맞춤 학습으로 한 걸음씩 성장하기<br><br><a onclick="logout()" style="cursor:pointer;color:#8b762d;font-weight:bold">로그아웃 ↗</a></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div><h1 id="pageTitle">대시보드</h1><p id="todayText"></p></div><div class="user-pill">👤 <b id="userName">학생</b></div></header>
+  <section class="page active" id="home">
+   <div class="grid">
+    <div class="card span-3"><h3>등록한 과목</h3><div class="metric" id="subjectCount">0개</div><div class="metric-note">성적 기록 기준</div></div>
+    <div class="card span-3"><h3>전체 평균</h3><div class="metric" id="average">-</div><div class="metric-note">입력한 점수의 평균</div></div>
+    <div class="card span-3"><h3>남은 시험</h3><div class="metric" id="examDday">-</div><div class="metric-note">가장 가까운 시험까지</div></div>
+    <div class="card span-3"><h3>계획 달성률</h3><div class="metric" id="completion">0%</div><div class="metric-note">완료한 공부 계획 비율</div></div>
+    <div class="card span-7"><h3>과목별 최근 성적</h3><div class="bar-list" id="homeBars"><div class="empty">성적 분석에서 점수를 등록해 주세요.</div></div></div>
+    <div class="card span-5"><h3>오늘의 공부 계획</h3><div id="todayTasks"><div class="empty">오늘 계획이 아직 없어요.</div></div></div>
+    <div class="card span-12"><h3>내신 관리 TIP</h3><div class="notice">시험 범위와 일정을 미리 확인하고, 과목별 중요도와 부족한 정도에 따라 공부 시간을 나눠 보세요. 시험이 끝난 뒤에는 틀린 문제의 원인을 확인하고 다시 풀어보는 것이 중요해요.</div></div>
+   </div>
+  </section>
+  <section class="page" id="calendar">
+   <div class="card">
+    <div class="section-head"><div><h2>시험 일정 달력</h2><p>시험 날짜와 D-day를 한눈에 확인하세요.</p></div><div class="actions"><button class="secondary" onclick="changeMonth(-1)">이전</button><button class="secondary" onclick="changeMonth(1)">다음</button></div></div>
+    <div class="section-head"><h3 id="monthLabel"></h3><span class="badge" id="calendarDday">가까운 시험 -</span></div>
+    <div class="calendar" id="calendarGrid"></div>
+   </div>
+   <div class="card" style="margin-top:16px"><h3>시험 일정 추가</h3><form class="inline" onsubmit="addExam(event)"><div class="field"><label>시험 이름</label><input id="examName" required placeholder="예: 2학기 기말고사"></div><div class="field"><label>날짜</label><input id="examDate" type="date" required></div><button class="primary">일정 저장</button></form><div id="examList"></div></div>
+  </section>
+  <section class="page" id="grades">
+   <div class="card"><div class="section-head"><div><h2>성적 분석</h2><p>과목별 점수를 기록하고 평균과 취약 과목을 확인하세요.</p></div></div>
+    <form class="inline" onsubmit="addGrade(event)"><div class="field"><label>과목</label><input id="gradeSubject" required placeholder="예: 수학"></div><div class="field"><label>시험명</label><input id="gradeTerm" placeholder="예: 중간고사"></div><div class="field"><label>점수</label><input id="gradeScore" type="number" min="0" max="100" required placeholder="0~100"></div><button class="primary">성적 추가</button></form>
+    <div class="grid"><div class="card span-4" style="background:#fffdf6"><h3>전체 평균</h3><div class="metric" id="gradeAverage">-</div></div><div class="card span-8"><h3>과목별 점수 비교</h3><div id="gradeBars" class="bar-list"><div class="empty">성적을 입력하면 분석 결과가 표시됩니다.</div></div></div></div>
+    <h3 style="margin-top:22px">성적 기록</h3><div class="table-wrap" id="gradeTable"></div>
+   </div>
+  </section>
+  <section class="page" id="exam">
+   <div class="card"><div class="section-head"><div><h2>시험 대비 성적 관리</h2><p>시험 범위와 준비 상태를 기록하고 과목별 준비를 점검하세요.</p></div></div>
+    <form class="inline" onsubmit="addPrep(event)"><div class="field"><label>과목</label><input id="prepSubject" required placeholder="예: 과학"></div><div class="field"><label>시험 범위</label><input id="prepRange" required placeholder="예: 2단원~3단원"></div><div class="field"><label>준비 상태</label><select id="prepStatus"><option>시작 전</option><option>공부 중</option><option>복습 완료</option></select></div><button class="primary">추가</button></form>
+    <div id="prepList"></div>
+   </div>
+  </section>
+  <section class="page" id="wrong">
+   <div class="card"><div class="section-head"><div><h2>오답노트</h2><p>틀린 문제와 원인을 기록하고 다시 풀어보세요.</p></div></div>
+    <form onsubmit="addWrong(event)" class="inline"><div class="field"><label>과목</label><input id="wrongSubject" required placeholder="예: 수학"></div><div class="field"><label>단원 / 문제</label><input id="wrongQuestion" required placeholder="예: 일차함수 5번"></div><div class="field"><label>틀린 이유</label><input id="wrongReason" required placeholder="예: 개념을 정확히 이해하지 못함"></div><button class="primary">오답 저장</button></form><div id="wrongList"></div>
+   </div>
+  </section>
+  <section class="page" id="planner">
+   <div class="card"><div class="section-head"><div><h2>디지털 공부 계획표</h2><p>날짜와 공부할 과목, 목표 시간을 정하고 완료 여부를 체크하세요.</p></div></div>
+    <form class="inline" onsubmit="addTask(event)"><div class="field"><label>날짜</label><input id="taskDate" type="date" required></div><div class="field"><label>과목</label><input id="taskSubject" required placeholder="예: 영어"></div><div class="field"><label>공부 내용</label><input id="taskContent" required placeholder="예: 단어 30개 외우기"></div><div class="field"><label>목표 시간(분)</label><input id="taskMinutes" type="number" min="1" value="30" required></div><button class="primary">계획 추가</button></form>
+    <div id="taskList"></div>
+   </div>
+  </section>
+
+  <section class="page" id="lectures">
+   <div class="lecture-hero">
+    <span class="badge">MY ONLINE CLASS</span>
+    <h2>나만의 온라인 강의실</h2>
+    <p>강좌를 고르고, 학습한 내용을 체크하고, 수업 메모를 남겨 보세요.<br>실제 EBS 강의 영상과 수강 신청은 EBS 공식 사이트에서 이용할 수 있어요.</p>
+    <div class="actions" style="margin-top:15px">
+     <a class="primary" href="https://mid.ebs.co.kr/course/middle/index" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">EBS 중학 강좌 둘러보기 ↗</a>
+     <a class="secondary" href="https://mid.ebs.co.kr/search/index" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">강좌·강의 검색</a>
+    </div>
+   </div>
+   <div class="card">
+    <div class="section-head"><div><h2>내게 맞는 강좌 찾기</h2><p>학년과 과목을 선택하거나 강좌 이름을 검색해 보세요.</p></div></div>
+    <div class="lecture-tools">
+     <select id="lectureGrade" onchange="renderCourses()"><option value="전체">전체 학년</option><option value="중1">중학교 1학년</option><option value="중2">중학교 2학년</option><option value="중3">중학교 3학년</option><option value="공통">공통</option></select>
+     <select id="lectureSubject" onchange="renderCourses()"><option value="전체">전체 과목</option><option>국어</option><option>수학</option><option>영어</option><option>사회</option><option>역사</option><option>과학</option></select>
+     <input id="lectureSearch" placeholder="강좌 이름 검색" oninput="renderCourses()">
+    </div>
+    <div class="course-grid" id="courseGrid"></div>
+   </div>
+   <div class="lecture-layout">
+    <div class="card">
+     <div class="section-head"><div><h2 id="selectedCourseTitle">오늘의 학습</h2><p id="selectedCourseDesc">위에서 강좌를 선택하면 학습 기록을 시작할 수 있어요.</p></div><span class="badge">나의 학습실</span></div>
+     <div class="player-shell">
+      <div>
+       <div class="play-icon">▶</div>
+       <b id="playerTitle">강좌를 선택해 주세요</b>
+       <p id="playerMessage">실제 EBS 영상은 EBS 공식 강의 페이지에서 재생됩니다. 강좌 카드의 ‘EBS에서 보기’를 눌러 수강해 주세요.</p>
+       <a id="playerLink" class="secondary" href="https://mid.ebs.co.kr/course/middle/index" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-top:8px">EBS 강의 페이지 열기 ↗</a>
+      </div>
+     </div>
+     <div style="margin-top:15px">
+      <div class="section-head"><h3 style="margin:0">수강 체크리스트</h3><span class="muted" id="lectureProgress">0 / 0개 완료</span></div>
+      <div class="progress"><span id="lectureProgressBar" style="width:0%"></span></div>
+      <div id="lessonChecklist" class="lesson-list" style="margin-top:12px"><div class="empty">강좌를 선택하면 학습 체크리스트가 표시됩니다.</div></div>
+     </div>
+    </div>
+    <div class="card">
+     <h3>수업 메모</h3>
+     <p class="muted" style="font-size:12px;line-height:1.6">강의를 들으며 새롭게 알게 된 점이나 다시 공부할 내용을 적어 보세요. 메모는 이 브라우저에 저장됩니다.</p>
+     <textarea id="lectureMemo" class="lecture-note" placeholder="오늘 배운 내용, 기억할 개념, 질문 등을 적어 보세요." oninput="saveLectureMemo()"></textarea>
+     <div class="notice" style="margin-top:12px">추천 학습 순서<br>① 강의 듣기 → ② 핵심 내용 메모 → ③ 교재 문제 풀기 → ④ 틀린 문제 오답노트에 정리하기</div>
+    </div>
+   </div>
+  </section>
+  <section class="page" id="result">
+   <div class="grid">
+    <div class="card span-4"><h3>공부 계획 완료</h3><div class="metric" id="resultDone">0개</div><div class="metric-note">완료한 계획</div></div>
+    <div class="card span-4"><h3>누적 목표 공부 시간</h3><div class="metric" id="resultMinutes">0분</div><div class="metric-note">등록한 계획 기준</div></div>
+    <div class="card span-4"><h3>계획 달성률</h3><div class="metric" id="resultRate">0%</div><div class="progress"><span id="resultProgress" style="width:0%"></span></div></div>
+    <div class="card span-6"><h3>나의 학습 성과</h3><div id="achievementText" class="notice">공부 계획을 등록하고 완료 체크를 해보세요. 학습 결과가 여기에 모입니다.</div></div>
+    <div class="card span-6"><h3>성적 향상 확인</h3><div id="gradeInsight" class="notice">성적을 두 번 이상 기록하면 과목별 변화를 확인할 수 있어요.</div></div>
+   </div>
+  </section>
+ </main>
+</div>
+<script>
+const KEY='naeSinStudy_v1';
+let db={users:[],current:null,exams:[],grades:[],preps:[],wrongs:[],tasks:[],lectureDone:{},lectureMemos:{}};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved)db={...db,...saved}}catch(e){}
+let viewDate=new Date();
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function showSignup(){$('loginBox').style.display='none';$('signupBox').style.display='block'}
+function showLogin(){$('signupBox').style.display='none';$('loginBox').style.display='block'}
+function signup(){let name=$('signName').value.trim(),id=$('signId').value.trim(),pw=$('signPw').value;if(!name||!id||pw.length<4)return alert('이름과 아이디를 입력하고 비밀번호는 4자 이상으로 설정해 주세요.');if(db.users.some(u=>u.id===id))return alert('이미 사용 중인 아이디입니다.');db.users.push({name,id,pw});db.current=id;save();enter()}
+function login(){let id=$('loginId').value.trim(),pw=$('loginPw').value,u=db.users.find(x=>x.id===id&&x.pw===pw);if(!u)return alert('아이디 또는 비밀번호를 확인해 주세요.');db.current=id;save();enter()}
+function enter(){$('auth').style.display='none';$('app').style.display='block';$('userName').textContent=db.users.find(u=>u.id===db.current)?.name||'학생';$('todayText').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});$('taskDate').value=today();renderAll()}
+function logout(){db.current=null;save();$('app').style.display='none';$('auth').style.display='grid';showLogin()}
+function today(){return new Date().toISOString().slice(0,10)}
+function go(page,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(page).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');let names={home:'대시보드',calendar:'시험 일정',grades:'성적 분석',exam:'시험 대비 관리',wrong:'오답노트',planner:'공부 계획표',result:'학습 성과 관리',lectures:'EBS 강의실'};$('pageTitle').textContent=names[page]}
+function addExam(e){e.preventDefault();db.exams.push({id:Date.now(),name:$('examName').value,date:$('examDate').value});e.target.reset();save()}
+function addGrade(e){e.preventDefault();db.grades.push({id:Date.now(),subject:$('gradeSubject').value.trim(),term:$('gradeTerm').value.trim()||'시험',score:Number($('gradeScore').value)});e.target.reset();save()}
+function addPrep(e){e.preventDefault();db.preps.push({id:Date.now(),subject:$('prepSubject').value,range:$('prepRange').value,status:$('prepStatus').value});e.target.reset();save()}
+function addWrong(e){e.preventDefault();db.wrongs.push({id:Date.now(),subject:$('wrongSubject').value,question:$('wrongQuestion').value,reason:$('wrongReason').value,done:false});e.target.reset();save()}
+function addTask(e){e.preventDefault();db.tasks.push({id:Date.now(),date:$('taskDate').value,subject:$('taskSubject').value,content:$('taskContent').value,minutes:Number($('taskMinutes').value),done:false});e.target.reset();$('taskDate').value=today();$('taskMinutes').value=30;save()}
+function del(type,id){if(!confirm('이 항목을 삭제할까요?'))return;db[type]=db[type].filter(x=>x.id!==id);save()}
+function toggle(type,id){let x=db[type].find(x=>x.id===id);if(x)x.done=!x.done;save()}
+function setStatus(id,status){let x=db.preps.find(x=>x.id===id);if(x)x.status=status;save()}
+function dday(date){let a=new Date(today()+'T00:00:00'),b=new Date(date+'T00:00:00');return Math.ceil((b-a)/86400000)}
+function avg(arr){return arr.length?Math.round(arr.reduce((s,x)=>s+x.score,0)/arr.length*10)/10:null}
+function table(rows,headers){if(!rows.length)return '<div class="empty">아직 등록된 내용이 없습니다.</div>';return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function renderCalendar(){let y=viewDate.getFullYear(),m=viewDate.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();$('monthLabel').textContent=`${y}년 ${m+1}월`;let html=['일','월','화','수','목','금','토'].map(x=>`<div class="cal-head">${x}</div>`).join('');for(let i=0;i<first;i++)html+='<div></div>';for(let d=1;d<=last;d++){let date=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,ev=db.exams.filter(x=>x.date===date);html+=`<div class="cal-day ${date===today()?'today':''}"><span class="num">${d}</span>${ev.map(x=>`<small title="${x.name}">${x.name}</small>`).join('')}</div>`}$('calendarGrid').innerHTML=html;let future=db.exams.filter(x=>dday(x.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];$('calendarDday').textContent=future?`${future.name} D-${dday(future.date)}`:'가까운 시험 없음';$('examList').innerHTML=table(db.exams.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<tr><td>${x.name}</td><td>${x.date}</td><td><span class="badge">${dday(x.date)<0?'시험 종료':dday(x.date)===0?'D-Day':'D-'+dday(x.date)}</span></td><td><button class="tiny danger" onclick="del('exams',${x.id})">삭제</button></td></tr>`),['시험','날짜','D-day','관리'])}
+function changeMonth(n){viewDate.setMonth(viewDate.getMonth()+n);renderCalendar()}
+function renderGrades(){let groups={};db.grades.forEach(x=>(groups[x.subject]??=[]).push(x));let data=Object.entries(groups).map(([s,a])=>({s,score:Math.round(avg(a))}));let bars=data.map(x=>`<div class="bar-row"><b>${x.s}</b><div class="bar-track"><i style="width:${x.score}%"></i></div><b>${x.score}</b></div>`).join('')||'<div class="empty">성적을 입력해 주세요.</div>';$('gradeBars').innerHTML=bars;$('gradeAverage').textContent=avg(db.grades)??'-';$('gradeTable').innerHTML=table(db.grades.slice().reverse().map(x=>`<tr><td>${x.subject}</td><td>${x.term}</td><td><b>${x.score}점</b></td><td><button class="tiny danger" onclick="del('grades',${x.id})">삭제</button></td></tr>`),['과목','시험','점수','관리'])}
+function renderPrep(){$('prepList').innerHTML=table(db.preps.map(x=>`<tr><td>${x.subject}</td><td>${x.range}</td><td><select onchange="setStatus(${x.id},this.value)"><option ${x.status==='시작 전'?'selected':''}>시작 전</option><option ${x.status==='공부 중'?'selected':''}>공부 중</option><option ${x.status==='복습 완료'?'selected':''}>복습 완료</option></select></td><td><button class="tiny danger" onclick="del('preps',${x.id})">삭제</button></td></tr>`),['과목','시험 범위','준비 상태','관리'])}
+function renderWrong(){$('wrongList').innerHTML=db.wrongs.length?db.wrongs.map(x=>`<div class="card" style="margin-top:10px;background:#fffdf8"><div class="section-head"><div><span class="badge">${x.subject}</span> <b>${x.question}</b></div><button class="tiny danger" onclick="del('wrongs',${x.id})">삭제</button></div><p style="font-size:13px;margin:8px 0">틀린 이유: ${x.reason}</p><label class="checkline"><input type="checkbox" ${x.done?'checked':''} onchange="toggle('wrongs',${x.id})"> 다시 풀기 완료</label></div>`).join(''):'<div class="empty">틀린 문제를 기록해 보세요.</div>'}
+function renderTasks(){$('taskList').innerHTML=table(db.tasks.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<tr><td>${x.date}</td><td>${x.subject}</td><td>${x.content}</td><td>${x.minutes}분</td><td><label><input type="checkbox" ${x.done?'checked':''} onchange="toggle('tasks',${x.id})"> ${x.done?'완료':'미완료'}</label></td><td><button class="tiny danger" onclick="del('tasks',${x.id})">삭제</button></td></tr>`),['날짜','과목','공부 내용','목표 시간','상태','관리']);let todays=db.tasks.filter(x=>x.date===today());$('todayTasks').innerHTML=todays.length?todays.map(x=>`<label class="checkline"><input type="checkbox" ${x.done?'checked':''} onchange="toggle('tasks',${x.id})"><span>${x.subject} · ${x.content}</span></label>`).join(''):'<div class="empty">오늘 계획이 아직 없어요.</div>'}
+function renderResult(){let done=db.tasks.filter(x=>x.done).length,total=db.tasks.length,rate=total?Math.round(done/total*100):0,mins=db.tasks.reduce((s,x)=>s+x.minutes,0);$('resultDone').textContent=done+'개';$('resultMinutes').textContent=mins+'분';$('resultRate').textContent=rate+'%';$('resultProgress').style.width=rate+'%';$('achievementText').textContent=total?`등록한 ${total}개 계획 중 ${done}개를 완료했어요. 달성률은 ${rate}%입니다. 계획을 꾸준히 확인하고 실천해 보세요.`:'공부 계획을 등록하고 완료 체크를 해보세요. 학습 결과가 여기에 모입니다.';let groups={};db.grades.forEach(x=>(groups[x.subject]??=[]).push(x));let insights=Object.entries(groups).map(([s,a])=>{let sorted=a.map(x=>x.score);return `${s}: ${sorted.length>1?(sorted.at(-1)>sorted[0]?'최근 점수가 이전보다 '+(sorted.at(-1)-sorted[0])+'점 높아요.':sorted.at(-1)<sorted[0]?'최근 점수가 이전보다 '+(sorted[0]-sorted.at(-1))+'점 낮아요.':'이전과 같은 점수예요.'):'점수가 한 번 기록되어 있어요.'}`});$('gradeInsight').textContent=insights.join(' ')||'성적을 두 번 이상 기록하면 과목별 변화를 확인할 수 있어요.'}
+function renderHome(){let subjects=[...new Set(db.grades.map(x=>x.subject))];$('subjectCount').textContent=subjects.length+'개';$('average').textContent=(avg(db.grades)??'-')+(db.grades.length?'점':'');let next=db.exams.filter(x=>dday(x.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];$('examDday').textContent=next?'D-'+dday(next.date):'-';let done=db.tasks.filter(x=>x.done).length,rate=db.tasks.length?Math.round(done/db.tasks.length*100):0;$('completion').textContent=rate+'%';let groups={};db.grades.forEach(x=>(groups[x.subject]??=[]).push(x));$('homeBars').innerHTML=Object.entries(groups).map(([s,a])=>{let v=Math.round(avg(a));return `<div class="bar-row"><b>${s}</b><div class="bar-track"><i style="width:${v}%"></i></div><b>${v}</b></div>`}).join('')||'<div class="empty">성적 분석에서 점수를 등록해 주세요.</div>'}
+
+const ebscourses=[
+ {id:'korean-neuron',subject:'국어',grade:'공통',title:'중학 뉴런 국어',desc:'개념을 차근차근 정리하고 학교 공부의 기본기를 다지는 강좌 시리즈입니다.'},
+ {id:'korean-read',subject:'국어',grade:'공통',title:'필독 중학 국어',desc:'중학 국어의 주요 읽기와 문학 내용을 살펴볼 수 있는 강좌를 찾아보세요.'},
+ {id:'math-neuron',subject:'수학',grade:'공통',title:'중학 뉴런 수학',desc:'개념 이해부터 문제 적용까지 단계별로 공부해 보세요.'},
+ {id:'math-answer',subject:'수학',grade:'공통',title:'수학의 답',desc:'수학 개념과 문제 풀이를 더 연습하고 싶을 때 살펴보세요.'},
+ {id:'math-master',subject:'수학',grade:'중2',title:'수학 마스터',desc:'학년과 학기에 맞는 강좌를 EBS에서 골라 수강할 수 있어요.'},
+ {id:'english-coach',subject:'영어',grade:'공통',title:'MY GRAMMAR COACH',desc:'영어 문법의 기초를 정리하고 예문으로 확인해 보세요.'},
+ {id:'english-reading',subject:'영어',grade:'공통',title:'Reading POWER 중학',desc:'영어 독해 실력을 기르는 강좌를 찾아볼 수 있어요.'},
+ {id:'social-sappun',subject:'사회',grade:'공통',title:'사뿐 중학',desc:'사회 핵심 개념을 이해하고 차근차근 복습해 보세요.'},
+ {id:'history-korea',subject:'역사',grade:'공통',title:'한국사',desc:'한국사의 흐름과 주요 사건을 강의로 정리해 보세요.'},
+ {id:'science-beyond',subject:'과학',grade:'공통',title:'비욘드 중학',desc:'과학 개념과 주변 현상을 연결해 학습해 보세요.'}
+];
+let selectedLecture=null;
+function renderCourses(){
+ const grade=$('lectureGrade').value,subject=$('lectureSubject').value,q=$('lectureSearch').value.trim().toLowerCase();
+ const list=ebscourses.filter(c=>(grade==='전체'||c.grade==='공통'||c.grade===grade)&&(subject==='전체'||c.subject===subject)&&(c.title+' '+c.desc+' '+c.subject).toLowerCase().includes(q));
+ $('courseGrid').innerHTML=list.length?list.map(c=>`<article class="course-card"><div class="course-top"><span class="course-subject">${c.subject}</span><span class="muted" style="font-size:11px">${c.grade==='공통'?'전 학년 참고':'중학교 2학년'}</span></div><h3>${c.title}</h3><p>${c.desc}</p><div class="course-actions"><button class="secondary" onclick="selectLecture('${c.id}')">강의실에서 학습</button><a class="tiny" href="https://mid.ebs.co.kr/course/middle/index" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">EBS에서 보기 ↗</a></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">검색 결과가 없어요. 다른 과목이나 검색어를 선택해 보세요.</div>';
+}
+function selectLecture(id){
+ selectedLecture=ebscourses.find(c=>c.id===id);if(!selectedLecture)return;
+ $('selectedCourseTitle').textContent=selectedLecture.title;
+ $('selectedCourseDesc').textContent=selectedLecture.subject+' · '+(selectedLecture.grade==='공통'?'공통 강좌':'중학교 2학년')+' · EBS 공식 강좌 연결';
+ $('playerTitle').textContent=selectedLecture.title;
+ $('playerMessage').textContent='이 강좌의 실제 영상과 강의 목록은 EBS 공식 사이트에서 확인할 수 있어요. 아래 버튼을 눌러 EBS 강의 페이지를 열어 주세요.';
+ $('playerLink').href='https://mid.ebs.co.kr/course/middle/index';
+ $('playerLink').textContent='EBS에서 강의 확인하기 ↗';
+ $('lectureMemo').value=(db.lectureMemos||{})[selectedLecture.id]||'';
+ renderLessonChecklist();
+}
+function renderLessonChecklist(){
+ if(!selectedLecture)return;
+ const lessons=['강의 시작 전 목표 정하기','강의 듣고 핵심 개념 정리하기','교재 또는 예제 문제 풀기','오늘 배운 내용 복습하기'];
+ const done=(db.lectureDone||{})[selectedLecture.id]||[];
+ $('lessonChecklist').innerHTML=lessons.map((name,i)=>`<label class="lesson-row"><input type="checkbox" ${done.includes(i)?'checked':''} onchange="toggleLectureLesson(${i},this.checked)"><span>${name}</span><small>${done.includes(i)?'완료':'학습 전'}</small></label>`).join('');
+ const count=done.length,rate=Math.round(count/lessons.length*100);
+ $('lectureProgress').textContent=count+' / '+lessons.length+'개 완료';
+ $('lectureProgressBar').style.width=rate+'%';
+}
+function toggleLectureLesson(index,checked){
+ if(!selectedLecture)return;
+ db.lectureDone=db.lectureDone||{};
+ const done=db.lectureDone[selectedLecture.id]||[];
+ db.lectureDone[selectedLecture.id]=checked?[...new Set([...done,index])]:done.filter(x=>x!==index);
+ localStorage.setItem(KEY,JSON.stringify(db));renderLessonChecklist();
+}
+function saveLectureMemo(){
+ if(!selectedLecture)return;
+ db.lectureMemos=db.lectureMemos||{};
+ db.lectureMemos[selectedLecture.id]=$('lectureMemo').value;
+ localStorage.setItem(KEY,JSON.stringify(db));
+}
+
+function renderAll(){renderCalendar();renderGrades();renderPrep();renderWrong();renderTasks();renderResult();renderHome();renderCourses()}
+if(db.current&&db.users.some(u=>u.id===db.current))enter();
+</script>
+</body>
+</html>
